@@ -34,6 +34,7 @@ Below is the layout for the journal.txt file
 
 [Caption=filename.ext]Caption                       ; Define a caption for an image
 [Date=filename.ext]2020-08-19 14:06:55              ; Override the date for an image
+[Gif=filename.ext]<opt giffile>                     ; Override the image and thumb for filename.ext with filename.gif or giffile.gif
 
 [Page=header.ext,percent]Title                      ; New page with header image and Title. Percent sets header slice offset
 [Epilog=header.ext,percent]                         ; Special case of [Page] for last page, places remaining images on previous page
