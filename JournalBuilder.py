@@ -606,7 +606,7 @@ def make_photo_block(photo_lines, image_refs):
 		if not args.top_index:
 			replace_key(new_image_lines, "_DetailPageURL_", detail_url(picture_num))
 		if "gif" in image_ref:
-			replace_key(new_image_lines, "_ThumbURL_", "{}\" srcset=\"{}.gif".format(picture_url(thumb_name_root, picture_num), image_ref["gif"]))
+			replace_key(new_image_lines, "_ThumbURL_", f'{picture_url(thumb_name_root, picture_num)}" srcset="{image_ref["gif"]}.gif')
 		else:
 			replace_key(new_image_lines, "_ThumbURL_", picture_url(thumb_name_root, picture_num))
 
@@ -1753,7 +1753,7 @@ def main():
 				replace_key(new_detail_lines, "_PageTitle_", html.escape(page_title))
 				replace_key(new_detail_lines, "_MetaDesc_", html.escape(args.metadesc))
 				if "gif" in image_ref:
-					replace_key(new_detail_lines, "_ImageURL_", "{}\" srcset=\"{}.gif".format(picture_url(picture_name_root, picture_num), image_ref["gif"]))
+					replace_key(new_detail_lines, "_ImageURL_", f'{picture_url(picture_name_root, picture_num)}" srcset="{image_ref["gif"]}.gif')
 				else:
 					replace_key(new_detail_lines, "_ImageURL_", picture_url(picture_name_root, picture_num))
 				if "width@1x" in image_ref:
