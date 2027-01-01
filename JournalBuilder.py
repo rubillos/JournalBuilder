@@ -605,7 +605,10 @@ def make_photo_block(photo_lines, image_refs):
 		picture_num = image_ref["picture_num"]
 		if not args.top_index:
 			replace_key(new_image_lines, "_DetailPageURL_", detail_url(picture_num))
-		replace_key(new_image_lines, "_ThumbURL_", picture_url(thumb_name_root, picture_num))
+		if "gif" in image_ref:
+			replace_key(new_image_lines, "_ThumbURL_", f'{picture_url(thumb_name_root, picture_num)}" srcset="{image_ref["gif"]}.gif')
+		else:
+			replace_key(new_image_lines, "_ThumbURL_", picture_url(thumb_name_root, picture_num))
 
 		replace_key(new_image_lines, "_ThumbWidth_", str(new_size[0]))
 		replace_key(new_image_lines, "_ThumbHeight_", str(new_size[1]))
@@ -800,7 +803,7 @@ def rearrange(pages):
 					if index != photo["block_index"]:
 						photo["block_index"] = f"<b>{photo['block_index']}*</b>"
 
-def scan_header(journal, date_overrides):
+def scan_header(journal, date_overrides, gif_overrides):
 	global previous_external_url
 	global next_external_url
 	global force_nav
@@ -815,6 +818,12 @@ def scan_header(journal, date_overrides):
 		match tag:
 			case("date"):
 				date_overrides[subtag] = text
+			case("gif"):
+				if len(text) > 0:
+					gif_overrides[subtag] = text
+				else:
+					gifFileParts = subtag.split(".")
+					gif_overrides[subtag] = gifFileParts[0]
 			case("value"):
 				if len(subtag) > 0 and len(text) > 0:
 					match subtag:
@@ -1099,7 +1108,8 @@ def main():
 		
 	# scan journal header
 	date_overrides = {}
-	scan_header(journal_src.copy(), date_overrides)
+	gif_overrides = {}
+	scan_header(journal_src.copy(), date_overrides, gif_overrides)
 
 	if args.express or args.extraexpress:
 		args.folder_count = 1
@@ -1159,6 +1169,9 @@ def main():
 
 					image_ref["date"] = photo_date
 					image_ref["date_string"] = photo_date.strftime(date_format)
+
+					if file_name in gif_overrides:
+						image_ref["gif"] = gif_overrides[file_name]
 
 					if args.reorder_thumbs or args.aspect_as_captions:
 						if photo_width and photo_height:
@@ -1739,7 +1752,10 @@ def main():
 				
 				replace_key(new_detail_lines, "_PageTitle_", html.escape(page_title))
 				replace_key(new_detail_lines, "_MetaDesc_", html.escape(args.metadesc))
-				replace_key(new_detail_lines, "_ImageURL_", picture_url(picture_name_root, picture_num))
+				if "gif" in image_ref:
+					replace_key(new_detail_lines, "_ImageURL_", f'{picture_url(picture_name_root, picture_num)}" srcset="{image_ref["gif"]}.gif')
+				else:
+					replace_key(new_detail_lines, "_ImageURL_", picture_url(picture_name_root, picture_num))
 				if "width@1x" in image_ref:
 					replace_key(new_detail_lines, "_ImageWidth_", str(image_ref["width@1x"]))
 					replace_key(new_detail_lines, "_ImageHeight_", str(image_ref["height@1x"]))
